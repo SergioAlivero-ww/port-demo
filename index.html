@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Port · Potwierdzenia WDT · makieta</title>
+<style>
+:root{
+  --brand:#0f6cbd; --brand-dark:#0c3b5e; --brand-bg:#ebf3fc;
+  --bg:#f5f5f5; --card:#fff; --line:#e0e0e0; --line-soft:#ededed;
+  --text:#242424; --muted:#616161; --faint:#8a8a8a;
+  --ok:#0e700e; --ok-bg:#dff6dd;
+  --warn:#8a5300; --warn-bg:#fff4ce;
+  --bad:#b10e1c; --bad-bg:#fde7e9;
+  --info:#0f6cbd; --info-bg:#ebf3fc;
+  --grey:#616161; --grey-bg:#f0f0f0;
+  --auto:#5c2e91; --auto-bg:#f3edfa;
+  --ks:#00666d; --ks-bg:#e0f4f4;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;font-size:14px;color:var(--text);background:var(--bg);min-width:1100px}
+button{font:inherit;cursor:pointer}
+select{font:inherit}
+
+/* suite bar */
+.suite{height:48px;background:var(--brand-dark);color:#fff;display:flex;align-items:center;padding:0 16px;gap:14px}
+.waffle{width:18px;height:18px;display:grid;grid-template-columns:repeat(3,4px);gap:3px}
+.waffle i{width:4px;height:4px;background:#fff;border-radius:1px;display:block}
+.suite .app{font-weight:600;font-size:16px;letter-spacing:.2px}
+.suite .sep{width:1px;height:20px;background:rgba(255,255,255,.35)}
+.suite .ctx{opacity:.9}
+.suite .spacer{flex:1}
+.mock{font-size:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);padding:3px 10px;border-radius:12px}
+
+/* page header */
+.head{background:#fff;border-bottom:1px solid var(--line);padding:16px 28px 0}
+.head-row{display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
+.head h1{margin:0;font-size:22px;font-weight:600}
+.head .sub{color:var(--muted);margin-top:4px}
+.role{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.role .lbl{color:var(--muted);font-size:13px}
+.seg{display:flex;border:1px solid #c7c7c7;border-radius:6px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:7px 16px;color:var(--text)}
+.seg button+button{border-left:1px solid #c7c7c7}
+.seg button.on{background:var(--brand);color:#fff}
+.tabs{display:flex;gap:4px;margin-top:14px}
+.tab{border:0;background:none;padding:10px 14px;color:var(--muted);border-bottom:3px solid transparent;font-weight:500}
+.tab:hover{color:var(--text)}
+.tab.on{color:var(--text);border-bottom-color:var(--brand);font-weight:600}
+
+main{padding:20px 28px 60px;max-width:1500px}
+.hint{display:flex;gap:10px;align-items:flex-start;background:var(--brand-bg);border:1px solid #cfe4fa;color:#0c3b5e;padding:10px 14px;border-radius:6px;margin-bottom:18px;font-size:13px}
+.hint b{font-weight:600}
+.i{flex:none;width:18px;height:18px;border-radius:50%;background:var(--brand);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;font-style:normal}
+.screen{display:none}
+.screen.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px}
+h2{font-size:17px;font-weight:600;margin:0 0 12px}
+h3{font-size:14px;font-weight:600;margin:0 0 10px}
+.muted{color:var(--muted)}
+
+/* pills */
+.pill{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:11px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.pill.info{background:var(--info-bg);color:var(--info)}
+.pill.grey{background:var(--grey-bg);color:var(--grey)}
+.who{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:4px}
+.who.auto{background:var(--auto-bg);color:var(--auto)}
+.who.bok{background:var(--info-bg);color:var(--info)}
+.who.ks{background:var(--ks-bg);color:var(--ks)}
+.who.klient{background:var(--grey-bg);color:var(--grey)}
+
+/* ===== Dziś vs Port ===== */
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.vs .card{padding:20px 22px}
+.vs .tag{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+.vs .before .tag{color:var(--bad)}
+.vs .after .tag{color:var(--ok)}
+.vs h2{font-size:20px;margin:4px 0 16px}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:12px;padding:8px 0;border-top:1px solid var(--line-soft);align-items:flex-start}
+.steps li:first-child{border-top:0}
+.steps li::before{content:counter(s);flex:none;width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.before .steps li::before{background:var(--bad-bg);color:var(--bad)}
+.after .steps li::before{background:var(--ok-bg);color:var(--ok)}
+.steps .txt{flex:1}
+.after .steps li{padding:12px 0}
+.vs .foot{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-weight:600;font-size:13px}
+.before .foot{color:var(--bad)}
+.after .foot{color:var(--ok)}
+.gains{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:20px}
+.gains .card{padding:16px 18px}
+.gains h3{margin-bottom:8px}
+.gains ul{margin:0;padding-left:18px;color:var(--muted);font-size:13px;line-height:1.55}
+.gains .keep{border-color:#bfe3c0;background:#f6fbf6}
+.cta{margin-top:20px;display:flex;justify-content:flex-end}
+.btn{border:1px solid #c7c7c7;background:#fff;padding:7px 14px;border-radius:6px;font-weight:600}
+.btn:hover{background:#f5f5f5}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:#115ea3}
+.btn.danger{color:var(--bad);border-color:#e9a5ab}
+.btn.danger:hover{background:var(--bad-bg)}
+.btn.sm{padding:3px 10px;font-size:12px}
+
+/* ===== Rejestr ===== */
+.kpis{display:grid;grid-template-columns:repeat(5,1fr) 1.25fr;gap:12px;margin-bottom:16px}
+.kpi{padding:12px 14px;cursor:pointer;transition:box-shadow .15s}
+.kpi:hover{box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.kpi .n{font-size:26px;font-weight:600;line-height:1.1}
+.kpi .l{font-size:12px;color:var(--muted);margin-top:2px}
+.kpi.sel{outline:2px solid var(--brand);outline-offset:-1px}
+.kpi.ok .n{color:var(--ok)} .kpi.czeka .n{color:var(--ks)} .kpi.toku .n{color:var(--info)} .kpi.akcja .n{color:var(--bad)}
+.deadline{padding:12px 14px;background:#fff8e6;border-color:#f4d58d;cursor:default}
+.deadline .n{color:var(--warn)}
+.bar{height:6px;background:#f0e2bd;border-radius:3px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:#d69a00}
+.tools{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.chip{border:1px solid #c7c7c7;background:#fff;border-radius:16px;padding:4px 12px;font-size:13px}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.tools .spacer{flex:1}
+.tools select{border:1px solid #c7c7c7;border-radius:6px;padding:5px 8px;background:#fff}
+.tablewrap{overflow:hidden}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;font-weight:600;color:var(--muted);padding:9px 12px;border-bottom:1px solid var(--line);background:#fafafa;white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:#f7f9fc}
+tbody tr:last-child td{border-bottom:0}
+.inv{font-weight:600;font-variant-numeric:tabular-nums}
+.cl{font-weight:500}
+td.ncl{white-space:nowrap}
+.cc{display:inline-block;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:0 4px;margin-left:6px}
+.next{font-size:13px;color:var(--muted);max-width:280px}
+.next.act{color:var(--bad);font-weight:500}
+.dec{display:flex;gap:6px}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+
+/* drawer */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s}
+.overlay.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:560px;background:#fff;box-shadow:-4px 0 24px rgba(0,0,0,.15);transform:translateX(100%);transition:transform .25s,visibility .25s;display:flex;flex-direction:column;visibility:hidden}
+.drawer.on{transform:none;visibility:visible}
+.dh{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}
+.dh h2{margin:0;font-size:19px}
+.dh .meta{color:var(--muted);font-size:13px;margin-top:4px}
+.x{border:0;background:none;font-size:22px;line-height:1;color:var(--muted);padding:0 4px;height:28px}
+.db{padding:18px 22px;overflow:auto;flex:1}
+.box{border-radius:6px;padding:11px 14px;margin-bottom:16px;font-size:13px}
+.box.act{background:var(--bad-bg);color:#7a0a14}
+.box.czeka{background:var(--ks-bg);color:#004a4f}
+.box.toku{background:var(--info-bg);color:#0c3b5e}
+.box.ok{background:var(--ok-bg);color:#0a5a0a}
+.box b{display:block;margin-bottom:2px}
+.docs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.doc{border:1px solid var(--line);border-radius:6px;padding:12px}
+.doc .dt{font-size:12px;color:var(--muted);margin-bottom:6px}
+.doc .fn{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:12px;color:var(--brand);word-break:break-all}
+.pdf{flex:none;width:22px;height:26px;border:1px solid #d13438;border-radius:2px;color:#d13438;font-size:8px;font-weight:700;display:flex;align-items:flex-end;justify-content:center;padding-bottom:2px}
+.checks{list-style:none;margin:8px 0 0;padding:0;font-size:12px}
+.checks li{display:flex;gap:6px;padding:2px 0}
+.checks .y{color:var(--ok);font-weight:700}
+.checks .n{color:var(--bad);font-weight:700}
+.checks .q{color:var(--warn);font-weight:700}
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl li{display:grid;grid-template-columns:48px 1fr;gap:10px;padding:0 0 14px;position:relative}
+.tl li::before{content:"";position:absolute;left:58px;top:6px;width:9px;height:9px;border-radius:50%;background:#c7c7c7}
+.tl li::after{content:"";position:absolute;left:62px;top:17px;bottom:-2px;width:1px;background:#e0e0e0}
+.tl li:last-child::after{display:none}
+.tl li.w::before{background:#d69a00}
+.tl li.g::before{background:var(--ok)}
+.tl li.r::before{background:var(--bad)}
+.tl .d{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:1px}
+.tl .c{padding-left:24px;font-size:13px}
+.tl .c .who{margin-bottom:3px}
+.decide{border-top:1px solid var(--line);padding:16px 22px;background:#fafafa}
+.decide .row{display:flex;gap:10px;align-items:center;margin-top:10px}
+.decide select{flex:1;border:1px solid #c7c7c7;border-radius:6px;padding:6px 8px;background:#fff}
+.decide .note{font-size:12px;color:var(--muted);margin-top:10px}
+
+/* ===== Oświadczenia ===== */
+.osw{display:grid;grid-template-columns:1.05fr 1fr;gap:20px;align-items:start}
+.osw .card{padding:0}
+.osw .ch{padding:14px 16px;border-bottom:1px solid var(--line)}
+tr.sel td{background:var(--brand-bg)}
+.paper{background:#e9e9e9;padding:18px;border-radius:0 0 8px 8px}
+.sheet{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.15);padding:30px 34px;font-family:Georgia,"Times New Roman",serif;font-size:12.5px;color:#222;line-height:1.5}
+.sheet .co{display:flex;justify-content:space-between;font-family:"Segoe UI",system-ui,sans-serif;font-size:11px;color:#555;border-bottom:2px solid #222;padding-bottom:8px;margin-bottom:16px}
+.sheet .co b{font-size:13px;color:#222}
+.sheet h4{text-align:center;margin:6px 0 2px;font-size:15px;letter-spacing:.5px}
+.sheet .st{text-align:center;color:#555;font-style:italic;margin-bottom:14px}
+.sheet table{margin:12px 0 18px}
+.sheet th,.sheet td{border:1px solid #999;padding:5px 8px;font-size:11.5px;background:#fff;color:#222}
+.sheet th{background:#f2f2f2}
+.auto{background:#fff3b0}
+.sign{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:22px}
+.sign div{border-top:1px solid #777;padding-top:4px;font-size:11px;color:#555;text-align:center;height:60px}
+.paper .cap{font-family:"Segoe UI",system-ui,sans-serif;font-size:12px;color:#555;margin-top:10px;display:flex;gap:8px;align-items:center}
+.sw{display:inline-block;width:12px;height:12px;background:#fff3b0;border:1px solid #e0cf6a}
+
+.mailbox{display:grid;grid-template-columns:330px 1fr;margin-top:20px;min-height:360px}
+.mlist{border-right:1px solid var(--line)}
+.mi{padding:11px 14px;border-bottom:1px solid var(--line-soft);cursor:pointer;border-left:3px solid transparent}
+.mi:hover{background:#f7f9fc}
+.mi.on{background:var(--brand-bg);border-left-color:var(--brand)}
+.mi .to{font-size:12px;color:var(--muted)}
+.mi .sj{font-weight:600;font-size:13px;margin:2px 0}
+.mi .pv{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mread{padding:20px 24px}
+.mread .sj{font-size:18px;font-weight:600;margin-bottom:10px}
+.mread .hdr{font-size:13px;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:14px;line-height:1.6}
+.mread .bd{font-size:13.5px;line-height:1.6;white-space:pre-line}
+.att{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:12px;margin-top:14px}
+.link{color:var(--brand);font-weight:600}
+
+.toast{position:fixed;left:28px;bottom:26px;transform:translateY(20px);background:#242424;color:#fff;padding:10px 18px;border-radius:6px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:10}
+.toast.on{opacity:1;transform:none}
+footer{color:var(--faint);font-size:12px;text-align:center;padding:10px 0 30px}
+.ph{font-size:11px;color:var(--auto);font-weight:600;margin-top:10px}
+.p2{font-size:11px;color:var(--muted);border:1px dashed #c7c7c7;border-radius:4px;padding:4px 7px;margin-top:10px}
+.p2 b{color:var(--auto)}
+.badge{display:inline-block;min-width:18px;padding:0 6px;margin-left:6px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center}
+.inbox{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.ib{padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.ib .top{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--muted)}
+.ib .file{display:flex;gap:10px;align-items:center;font-weight:600}
+.ib .thumb{flex:none;width:44px;height:54px;border:1px solid var(--line);border-radius:3px;background:repeating-linear-gradient(0deg,#fafafa 0 6px,#f0f0f0 6px 7px);position:relative}
+.ib .thumb.img{background:linear-gradient(135deg,#d9d2c3,#b9b0a0)}
+.ib .why{font-size:13px;color:var(--muted)}
+.ib .sug{background:var(--auto-bg);border-radius:6px;padding:10px 12px;font-size:13px}
+.ib .sug .l{font-size:11px;font-weight:600;color:var(--auto);margin-bottom:3px}
+.ib .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ib .acts select{border:1px solid #c7c7c7;border-radius:6px;padding:4px 6px;background:#fff;font-size:12px}
+.done-all{padding:40px;text-align:center;color:var(--ok);font-weight:600}
+.team td,.team th{text-align:center}
+.team td:first-child,.team th:first-child{text-align:left}
+.mini{height:8px;background:#eee;border-radius:4px;overflow:hidden;display:flex;min-width:160px}
+.mini i{display:block;height:100%}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:10px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.big{font-size:15px;font-weight:600}
+.search{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+.search input{flex:1;border:1px solid #c7c7c7;border-radius:6px;padding:8px 12px;font:inherit;font-size:14px}
+.search select{border:1px solid #c7c7c7;border-radius:6px;padding:7px 8px;background:#fff}
+.dl{color:var(--brand);font-size:12px;display:inline-flex;gap:6px;align-items:center;margin-right:10px}
+.dl .pdf{width:16px;height:19px;font-size:6px}
+tr.tot td{font-weight:700;background:#fafafa}
+</style>
+</head>
+<body>
+
+<div class="suite">
+  <div class="waffle"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <span class="app">Port</span>
+  <span class="sep"></span>
+  <span class="ctx">Backer OBR · Potwierdzenia dostaw WDT</span>
+  <span class="spacer"></span>
+  <span class="mock">Makieta poglądowa · dane fikcyjne · docelowo w Waszym Microsoft 365</span>
+</div>
+
+<div class="head">
+  <div class="head-row">
+    <div>
+      <h1>Grudzień 2026</h1>
+      <div class="sub">Zamknięcie miesiąca · dziś 7 stycznia 2027</div>
+    </div>
+    <div class="role">
+      <span class="lbl">Widok:</span>
+      <div class="seg" id="roleSeg">
+        <button data-role="bok" class="on">BOK</button>
+        <button data-role="ks">Księgowość</button>
+      </div>
+    </div>
+  </div>
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-tab="vs">Dziś vs Port</button>
+    <button class="tab" data-tab="rej">Rejestr dostaw</button>
+    <button class="tab" data-tab="inbox">Do przypisania<span class="badge" id="inboxBadge">4</span></button>
+    <button class="tab" data-tab="osw">Oświadczenia i maile</button>
+    <button class="tab" data-tab="team">Zespół</button>
+    <button class="tab" data-tab="arch">Archiwum</button>
+  </div>
+</div>
+
+<main>
+
+<!-- ============ DZIŚ VS PORT ============ -->
+<section class="screen on" id="s-vs">
+  <div class="hint"><i class="i">i</i><div>Ta makieta pokazuje, <b>jak mógłby wyglądać nowy proces potwierdzeń WDT</b>. Wszystkie firmy i liczby są zmyślone. Docelowo całość działa w Waszym Microsoft 365 (SharePoint i Outlook), bez nowych haseł.</div></div>
+
+  <div class="vs">
+    <div class="card before">
+      <div class="tag">Dziś</div>
+      <h2>10 ręcznych kroków, 2 osobne pliki</h2>
+      <ol class="steps">
+        <li><span class="txt">Eksport z Epicora do Excela i ręczne czyszczenie pliku</span></li>
+        <li><span class="txt">Szukanie każdej przesyłki na portalu Raben lub TNT po kliencie, dacie i wadze</span></li>
+        <li><span class="txt">Pobieranie POD, zapis w folderach osób, ręczne nazywanie plików</span></li>
+        <li><span class="txt">Kolorowanie wierszy we własnym Excelu</span></li>
+        <li><span class="txt">Maile z POD do księgowości na skrzynkę CMR</span></li>
+        <li><span class="txt">Oświadczenia: kopiowanie danych do Worda i poprawianie dat</span></li>
+        <li><span class="txt">Wysyłka do klientów i ręczne przypomnienia</span></li>
+        <li><span class="txt">Przekazywanie podpisanych oświadczeń do księgowości</span></li>
+        <li><span class="txt">Księgowość odhacza dokumenty we własnym pliku i drukuje</span></li>
+        <li><span class="txt">Lista braków po 2–3 dniach, bez powodów odrzucenia</span></li>
+      </ol>
+      <div class="foot">Dwa osobne pliki · dziesiątki maili · braki wychodzą tuż przed 10.</div>
+    </div>
+
+    <div class="card after">
+      <div class="tag">Z Portem</div>
+      <h2>Jeden wspólny rejestr, na bieżąco</h2>
+      <ol class="steps">
+        <li><span class="txt">Faktury WDT trafiają do Portu z Epicora<br><span class="who auto">Automat</span></span></li>
+        <li><span class="txt">BOK pobiera POD z portalu przewoźnika i wrzuca go do Portu<br><span class="who bok">BOK</span><br><span style="display:inline-block;margin-top:6px">Automat sam przypisuje go do właściwej faktury i wstępnie sprawdza (podpis, czytelność, nadawca)</span><br><span class="who auto">Automat</span></span></li>
+        <li><span class="txt">Oświadczenia generowane z danych Epicora, wysyłane i przypominane co 2 dni<br><span class="who auto">Automat</span> <span class="muted" style="font-size:12px">BOK zatwierdza wysyłkę</span></span></li>
+        <li><span class="txt">BOK zajmuje się tylko pozycjami z listy „Wymaga działania”<br><span class="who bok">BOK</span></span></li>
+        <li><span class="txt">Księgowość akceptuje albo odrzuca z podaniem powodu, który BOK widzi od razu<br><span class="who ks">Księgowość</span></span></li>
+      </ol>
+      <div class="foot">Jeden rejestr · statusy na żywo · ostatnie słowo ma księgowość</div>
+    </div>
+  </div>
+
+  <div class="gains">
+    <div class="card"><h3>BOK</h3><ul><li>Koniec z przepisywaniem do Worda</li><li>Przypomnienia wysyłają się same</li><li>Od razu wiadomo, dlaczego dokument odrzucono</li></ul></div>
+    <div class="card"><h3>Księgowość</h3><ul><li>Wszystkie dokumenty w jednym miejscu, bez szukania w mailach</li><li>Dokumenty wstępnie sprawdzone</li><li>Wyszukiwanie po kliencie i dacie na wypadek kontroli</li></ul></div>
+    <div class="card"><h3>Firma</h3><ul><li>Braki widać na bieżąco, a nie na koniec miesiąca</li><li>Mniej VAT w zawieszeniu</li><li>Jasne, kto i za co odpowiada</li></ul></div>
+    <div class="card keep"><h3>Co się nie zmienia</h3><ul><li>Pracujecie w Outlooku i Microsoft 365</li><li>Bez nowych haseł i aplikacji</li><li>Decyzje zawsze podejmuje człowiek</li></ul></div>
+  </div>
+  <div class="cta"><button class="btn primary" data-go="rej">Zobacz rejestr dostaw →</button></div>
+</section>
+
+<!-- ============ REJESTR ============ -->
+<section class="screen" id="s-rej">
+  <div class="hint" id="rejHint"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="tools">
+    <div id="chips" style="display:flex;gap:8px"></div>
+    <span class="spacer"></span>
+    <label class="muted" style="font-size:13px">Opiekunka</label>
+    <select id="owner">
+      <option value="">Wszystkie</option>
+      <option>Natalia</option><option>Joasia</option><option>Gosia</option><option>Patrycja</option>
+    </select>
+  </div>
+  <div class="card tablewrap">
+    <table>
+      <thead id="thead"></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ DO PRZYPISANIA ============ -->
+<section class="screen" id="s-inbox">
+  <div class="hint"><i class="i">i</i><div><b>Dokumenty, których automat nie przypisał sam.</b> Tak wygląda prawdziwe życie: klient odpisze z innego adresu, wyśle zdjęcie zamiast PDF albo jeden plik na kilka faktur. Automat podpowiada, do czego pasuje dokument, a człowiek jednym kliknięciem potwierdza albo wybiera inną fakturę.</div></div>
+  <div class="inbox" id="inbox"></div>
+</section>
+
+<!-- ============ OŚWIADCZENIA ============ -->
+<section class="screen" id="s-osw">
+  <div class="hint"><i class="i">i</i><div>Pierwszego dnia roboczego miesiąca Port sam <b>generuje oświadczenia dla każdego klienta</b> z danych Epicora i przygotowuje maile. Odpowiedzi klientów same trafiają do rejestru. Kliknij klienta, aby zobaczyć jego oświadczenie.</div></div>
+  <div class="osw">
+    <div class="card">
+      <div class="ch"><h3 style="margin:0">Oświadczenia za grudzień 2026</h3></div>
+      <table>
+        <thead><tr><th>Klient</th><th>Dostawy</th><th>Wysłane</th><th>Przypomnienia</th><th>Status</th></tr></thead>
+        <tbody id="oswBody"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="ch"><h3 style="margin:0">Podgląd oświadczenia</h3></div>
+      <div class="paper"><div class="sheet" id="sheet"></div>
+        <div class="cap"><span class="sw"></span> pola uzupełnione automatycznie z Epicora · wzór poglądowy, docelowo Wasz obecny szablon</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mailbox">
+    <div class="mlist" id="mlist"></div>
+    <div class="mread" id="mread"></div>
+  </div>
+</section>
+
+<!-- ============ ZESPÓŁ ============ -->
+<section class="screen" id="s-team">
+  <div class="hint"><i class="i">i</i><div><b>Widok dla kierownika.</b> Kto ile ma otwartych spraw, co czeka na księgowość i co jest najstarsze. Liczy się samo z rejestru, na żywo. Bez dopytywania i bez raportów w Excelu.</div></div>
+  <div class="card tablewrap">
+    <table class="team"><thead><tr><th>Opiekunka</th><th>Klienci</th><th>Dostawy</th><th>Zamknięte</th><th>Czeka na księgowość</th><th>W toku</th><th>Wymaga działania</th><th>Najstarsza otwarta</th><th style="text-align:left">Postęp</th></tr></thead><tbody id="teamBody"></tbody></table>
+  </div>
+  <div class="legend"><span style="--c:var(--ok)">Zamknięte</span><span style="--c:#4fb3b8">Czeka na księgowość</span><span style="--c:#8fb8e8">W toku</span><span style="--c:#e57373">Wymaga działania</span></div>
+</section>
+
+<!-- ============ ARCHIWUM ============ -->
+<section class="screen" id="s-arch">
+  <div class="hint"><i class="i">i</i><div><b>Archiwum na wypadek kontroli.</b> Wyszukaj po kliencie, numerze faktury albo numerze zamówienia i pobierz komplet dokumentów. W makiecie jest tylko grudzień; w gotowym produkcie archiwum obejmuje wszystkie miesiące, a pliki leżą w Waszym SharePoincie.</div></div>
+  <div class="search">
+    <input id="q" placeholder="Szukaj: klient, nr faktury, nr zamówienia (np. Heiztech, 0457, ORD-5521)">
+    <select id="am"><option>Grudzień 2026</option><option disabled>Listopad 2026 (brak w makiecie)</option><option disabled>Październik 2026 (brak w makiecie)</option></select>
+    <select id="as"><option value="">Wszystkie statusy</option><option value="ok">Zaakceptowane</option><option value="open">Otwarte</option></select>
+    <button class="btn" id="zip">Pobierz komplet (ZIP)</button>
+  </div>
+  <div class="card tablewrap"><table><thead><tr><th>Faktura</th><th>Klient</th><th>Wysyłka</th><th>Nr zamówienia</th><th>Dokumenty</th><th>Księgowość</th></tr></thead><tbody id="archBody"></tbody></table></div>
+</section>
+
+<footer>Port · makieta poglądowa przygotowana przez AmberLabs dla Backer OBR · dane fikcyjne</footer>
+</main>
+
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer"></aside>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- DANE (fikcyjne) ---------- */
+const CLIENTS = {
+  heiztech:  {name:'Heiztech GmbH',        cc:'DE', city:'Stuttgart, Niemcy', en:['Stuttgart','Germany'],  owner:'Natalia',  mail:'einkauf@heiztech.example',   osw:'odebrane', sent:'02.01', back:'03.01', rem:0},
+  chaleur:   {name:'Chaleur Industrie SAS', cc:'FR', city:'Lyon, Francja', en:['Lyon','France'],      owner:'Natalia',  mail:'achats@chaleur.example',     osw:'odebrane', sent:'02.01', back:'04.01', rem:1},
+  elektra:   {name:'Elektra Brno s.r.o.',   cc:'CZ', city:'Brno, Czechy', en:['Brno','Czech Republic'],       owner:'Joasia',   mail:'nakup@elektrabrno.example',  osw:'odebrane', sent:'02.01', back:'02.01', rem:0},
+  nordvarme: {name:'Nordvärme AB',          cc:'SE', city:'Göteborg, Szwecja', en:['Gothenburg','Sweden'],  owner:'Joasia',   mail:'inkop@nordvarme.example',    osw:'przyp1',   sent:'02.01', back:'',      rem:1},
+  warmtek:   {name:'Warmtek B.V.',          cc:'NL', city:'Eindhoven, Holandia', en:['Eindhoven','the Netherlands'],owner:'Gosia',    mail:'inkoop@warmtek.example',     osw:'odebrane', sent:'02.01', back:'05.01', rem:1},
+  alpen:     {name:'Alpentherm GmbH',       cc:'AT', city:'Linz, Austria', en:['Linz','Austria'],      owner:'Gosia',    mail:'einkauf@alpentherm.example', osw:'przyp1',   sent:'02.01', back:'',      rem:1},
+  termoval:  {name:'Termoval S.r.l.',       cc:'IT', city:'Padwa, Włochy', en:['Padua','Italy'],      owner:'Patrycja', mail:'acquisti@termoval.example',  osw:'przyp2',   sent:'02.01', back:'',      rem:2},
+  calor:     {name:'Calor Ibérica S.L.',    cc:'ES', city:'Saragossa, Hiszpania', en:['Zaragoza','Spain'],owner:'Patrycja',mail:'compras@caloriberica.example',osw:'odebrane', sent:'02.01', back:'03.01', rem:0},
+  hotlab:    {name:'Hotlab Kft.',           cc:'HU', city:'Győr, Węgry', en:['Győr','Hungary'],        owner:'Patrycja', mail:'beszerzes@hotlab.example',   osw:'odebrane', sent:'02.01', back:'04.01', rem:1},
+};
+
+/* pod: ok | problem | brak | droga | cmr      ks: ok | czeka | odrz | na      stan: ok | czeka | toku | akcja */
+const ROWS = [
+ {id:'FV/12/0412', c:'heiztech', d:'01.12', tr:'Raben', w:240, po:'4500-1182', pod:'ok', ks:'ok', stan:'ok'},
+ {id:'FV/12/0418', c:'elektra',  d:'02.12', tr:'TNT',   w:65,  po:'OBJ-2291',  pod:'ok', ks:'ok', stan:'ok'},
+ {id:'FV/12/0423', c:'warmtek',  d:'02.12', tr:'TNT',   w:118, po:'PO-77810',  pod:'ok', ks:'ok', stan:'ok'},
+ {id:'FV/12/0431', c:'termoval', d:'04.12', tr:'Raben', w:310, po:'ORD-5521',  pod:'problem', fail:'nadawca', ks:'na', stan:'akcja',
+   note:'Nadawcą na POD jest podwykonawca Rabena, a nie Backer OBR', next:'Poproś Raben o oświadczenie spedytora (tracking RB-4471-2209)'},
+ {id:'FV/12/0437', c:'chaleur',  d:'04.12', tr:'Raben', w:96,  po:'CMD-1043',  pod:'ok', ks:'czeka', stan:'czeka'},
+ {id:'FV/12/0444', c:'heiztech', d:'08.12', tr:'Raben', w:152, po:'4500-1207', pod:'ok', ks:'ok', stan:'ok'},
+ {id:'FV/12/0449', c:'alpen',    d:'09.12', tr:'Odbiór własny', w:420, po:'B-90012', pod:'cmr', ks:'na', stan:'toku',
+   note:'CMR podpisany przy odbiorze, czeka na pieczątkę klienta', next:'Automat przypomni klientowi 08.01'},
+ {id:'FV/12/0457', c:'heiztech', d:'10.12', tr:'Raben', w:86,  po:'4500-1219', pod:'ok', ks:'ok', stan:'ok', showcase:true},
+ {id:'FV/12/0462', c:'nordvarme',d:'11.12', tr:'TNT',   w:57,  po:'NV-3310',   pod:'brak', ks:'na', stan:'akcja',
+   note:'Brak POD na portalu TNT od 8 dni', next:'Napisz do opiekuna Backer OBR w TNT'},
+ {id:'FV/12/0468', c:'calor',    d:'11.12', tr:'Raben', w:205, po:'PED-4471',  pod:'ok', ks:'odrz', reason:'Oświadczenie bez pieczątki firmy', stan:'akcja',
+   next:'Poproś klienta o ponowne podbicie oświadczenia'},
+ {id:'FV/12/0473', c:'elektra',  d:'14.12', tr:'TNT',   w:72,  po:'OBJ-2305',  pod:'ok', ks:'ok', stan:'ok'},
+ {id:'FV/12/0479', c:'warmtek',  d:'15.12', tr:'TNT',   w:134, po:'PO-77862',  pod:'problem', fail:'podpis', ks:'na', stan:'akcja',
+   note:'Podpis odbiorcy nieczytelny (sama kreska)', next:'Poproś TNT o czytelny POD albo klienta o podbicie dokumentu'},
+ {id:'FV/12/0485', c:'chaleur',  d:'16.12', tr:'Raben', w:88,  po:'CMD-1061',  pod:'ok', ks:'czeka', stan:'czeka'},
+ {id:'FV/12/0490', c:'hotlab',   d:'17.12', tr:'Odbiór własny', w:390, po:'HL-2026-88', pod:'ok', ks:'czeka', stan:'czeka'},
+ {id:'FV/12/0496', c:'heiztech', d:'18.12', tr:'Raben', w:177, po:'4500-1240', pod:'ok', ks:'czeka', stan:'czeka'},
+ {id:'FV/12/0503', c:'termoval', d:'21.12', tr:'Raben', w:265, po:'ORD-5560',  pod:'ok', ks:'na', stan:'akcja',
+   next:'Klient nie odpowiada mimo 2 przypomnień. Zadzwoń'},
+ {id:'FV/12/0509', c:'nordvarme',d:'22.12', tr:'TNT',   w:61,  po:'NV-3342',   pod:'ok', ks:'na', stan:'toku',
+   next:'Czeka na oświadczenie. Przypomnienie 2 pójdzie 08.01'},
+ {id:'FV/12/0514', c:'elektra',  d:'22.12', tr:'TNT',   w:80,  po:'OBJ-2318',  pod:'ok', ks:'ok', stan:'ok'},
+ {id:'FV/12/0520', c:'alpen',    d:'23.12', tr:'Odbiór własny', w:455, po:'B-90048', pod:'cmr', ks:'na', stan:'toku',
+   note:'CMR podpisany przy odbiorze, czeka na pieczątkę klienta', next:'Automat przypomni klientowi 08.01'},
+ {id:'FV/12/0527', c:'nordvarme',d:'29.12', tr:'TNT',   w:49,  po:'NV-3367',   pod:'droga', ks:'na', stan:'toku',
+   note:'Przesyłka w drodze, planowane doręczenie 07.01', next:'Sprawdź portal TNT po doręczeniu (planowo 07.01)'},
+ {id:'FV/12/0531', c:'heiztech', d:'30.12', tr:'Raben', w:203, po:'4500-1255', pod:'ok', ks:'czeka', stan:'czeka'},
+];
+
+const SHOWCASE_HIST = [
+ {d:'10.12', who:'auto',   t:'Faktura zaimportowana z Epicora (WDT-OSW).'},
+ {d:'18.12', who:'bok',    t:'Natalia dodała POD z portalu Raben (przeciągnij i upuść).'},
+ {d:'18.12', who:'auto',   t:'Automat dopasował POD do faktury: data na POD 17.12 (w Epicorze 10.12), klient i waga 86 kg zgodne.'},
+ {d:'18.12', who:'auto',   t:'Podpowiedź automatu: brak podpisu odbiorcy (sama kreska). Oznaczono do poprawy.', k:'w'},
+ {d:'18.12', who:'bok',    t:'Natalia poprosiła Raben o poprawny dokument (gotowy mail, jedno kliknięcie).'},
+ {d:'19.12', who:'bok',    t:'Natalia dodała poprawiony POD od Rabena.'},
+ {d:'19.12', who:'auto',   t:'Przypięto do faktury. Podpowiedź automatu: komplet.', k:'g'},
+ {d:'02.01', who:'auto',   t:'Oświadczenie za grudzień wygenerowane i wysłane do Heiztech GmbH (5 dostaw).'},
+ {d:'03.01', who:'klient', t:'Klient odesłał podpisane i podbite oświadczenie.'},
+ {d:'03.01', who:'auto',   t:'Podpowiedź automatu: podpis ✓, pieczątka ✓. Komplet przekazany księgowości.', k:'g'},
+ {d:'05.01', who:'ks',     t:'Księgowość zaakceptowała. Dostawa zamknięta.', k:'g'},
+];
+
+const WHO = {auto:'Automat', bok:'BOK', ks:'Księgowość', klient:'Klient'};
+const REASONS = ['Brak pieczątki firmy','Brak podpisu','Dokument nieczytelny','Nadawca inny niż Backer OBR','Dane niezgodne z fakturą','Brak części dostaw na oświadczeniu','Inny powód'];
+
+/* ---------- STAN ---------- */
+const S = {role:'bok', tab:'vs', filter:'all', owner:'', open:null, oswClient:'heiztech', mail:0};
+
+/* ---------- POMOCNICZE ---------- */
+const $ = s => document.querySelector(s);
+const pill = (cls, t) => `<span class="pill ${cls}">${t}</span>`;
+const lc = s => s.charAt(0).toLowerCase()+s.slice(1);
+const who = w => `<span class="who ${w}">${WHO[w]}</span>`;
+function addDays(dm, n){
+  const [d,m] = dm.split('.').map(Number);
+  const dt = new Date(m===12?2026:2027, m-1, d+n);
+  return String(dt.getDate()).padStart(2,'0')+'.'+String(dt.getMonth()+1).padStart(2,'0');
+}
+function podPill(r){
+  const own = r.tr==='Odbiór własny';
+  switch(r.pod){
+    case 'ok':      return pill('ok', own?'CMR ✓':'POD ✓');
+    case 'problem': return pill('warn','Do poprawy');
+    case 'brak':    return pill('bad','Brak');
+    case 'droga':   return pill('grey','W drodze');
+    case 'cmr':     return pill('info','Czeka na klienta');
+  }
+}
+function oswPill(c){
+  const k = CLIENTS[c];
+  switch(k.osw){
+    case 'odebrane': return pill('ok','Odebrane');
+    case 'wyslane':  return pill('info','Wysłane');
+    case 'przyp1':   return pill('info','Przypomnienie 1');
+    case 'przyp2':   return pill('warn','Przypomnienie 2');
+  }
+}
+function ksPill(r){
+  switch(r.ks){
+    case 'ok':    return pill('ok','Zaakceptowane');
+    case 'czeka': return pill('info','Czeka na decyzję');
+    case 'odrz':  return pill('bad','Odrzucone');
+    case 'na':    return pill('grey','Niekompletne');
+  }
+}
+function nextText(r){
+  if(r.stan==='ok') return '<span class="next">Zamknięte</span>';
+  if(r.stan==='czeka') return '<span class="next">Komplet. Czeka na księgowość</span>';
+  return `<span class="next ${r.stan==='akcja'?'act':''}">${r.next||''}</span>`;
+}
+function counts(){
+  const o={all:ROWS.length, ok:0, czeka:0, toku:0, akcja:0};
+  ROWS.forEach(r=>o[r.stan]++); return o;
+}
+function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('on'),2800); }
+
+/* ---------- NAWIGACJA ---------- */
+function setTab(t){
+  S.tab=t;
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on', b.dataset.tab===t));
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id==='s-'+t));
+  window.scrollTo(0,0);
+}
+function setRole(r){
+  S.role=r;
+  document.querySelectorAll('#roleSeg button').forEach(b=>b.classList.toggle('on', b.dataset.role===r));
+  S.filter = r==='ks' ? 'czeka' : 'all';
+  if(S.tab!=='rej') setTab('rej');
+  renderRej();
+  if(S.open) openDrawer(S.open);
+}
+
+/* ---------- REJESTR ---------- */
+const FILTERS = [
+  {k:'all',   l:'Wszystkie'},
+  {k:'akcja', l:'Wymaga działania'},
+  {k:'toku',  l:'W toku'},
+  {k:'czeka', l:'Czeka na księgowość'},
+  {k:'ok',    l:'Zaakceptowane'},
+];
+function renderRej(){
+  const n = counts();
+  $('#rejHint').innerHTML = S.role==='bok'
+    ? '<i class="i">i</i><div><b>Jedna lista dla BOK i księgowości.</b> Port sam dopasowuje dokumenty do faktur i nadaje statusy. BOK zajmuje się tylko tym, co „wymaga działania”. Kliknij wiersz, aby zobaczyć szczegóły. Przełącz widok na <b>Księgowość</b> (u góry po prawej), aby zobaczyć, co widzi księgowość.</div>'
+    : '<i class="i">i</i><div><b>Widok księgowości.</b> Ta sama lista co w BOK, na żywo. Tu widać dostawy z kompletem dokumentów, które czekają na decyzję. <b>Akceptuj</b> albo <b>Odrzuć z powodem</b>: powód od razu zobaczy BOK, a opiekunka klienta dostanie maila.</div>';
+
+  const k = (key,label,cls) => `<div class="card kpi ${cls} ${S.filter===key?'sel':''}" data-f="${key}"><div class="n">${n[key]}</div><div class="l">${label}</div></div>`;
+  const pct = Math.round(n.ok/n.all*100);
+  $('#kpis').innerHTML =
+    k('all','Dostawy WDT w grudniu','') +
+    k('ok','Zaakceptowane','ok') +
+    k('czeka','Czeka na księgowość','czeka') +
+    k('toku','W toku (automat czeka)','toku') +
+    k('akcja','Wymaga działania','akcja') +
+    `<div class="card deadline"><div class="n" style="font-size:20px">Do 10.01 zostały 3 dni</div><div class="l">Zamknięte ${n.ok} z ${n.all} dostaw (${pct}%)</div><div class="bar"><i style="width:${pct}%"></i></div></div>`;
+
+  $('#chips').innerHTML = FILTERS.map(f=>`<button class="chip ${S.filter===f.k?'on':''}" data-f="${f.k}">${f.l}${f.k!=='all'?' ('+n[f.k]+')':''}</button>`).join('');
+
+  const ks = S.role==='ks';
+  $('#thead').innerHTML = `<tr><th>Faktura</th><th>Klient</th><th>Wysyłka</th><th>Transport</th><th>Opiekunka</th><th>Dowód doręczenia</th><th>Oświadczenie</th><th>Księgowość</th><th>${ks?'Decyzja':'Co dalej'}</th></tr>`;
+
+  const rows = ROWS.filter(r => (S.filter==='all'||r.stan===S.filter) && (!S.owner||CLIENTS[r.c].owner===S.owner));
+  $('#tbody').innerHTML = rows.length ? rows.map(r=>{
+    const c = CLIENTS[r.c];
+    let last;
+    if(ks){
+      last = r.ks==='czeka'
+        ? `<div class="dec"><button class="btn sm primary" data-acc="${r.id}">Akceptuj</button><button class="btn sm danger" data-rej="${r.id}">Odrzuć…</button></div>`
+        : (r.ks==='odrz' ? `<span class="next act">${r.reason}</span>` : `<span class="next">${r.ks==='ok'?'Zaakceptowane':'Czeka na komplet dokumentów'}</span>`);
+    } else last = nextText(r);
+    return `<tr data-id="${r.id}">
+      <td class="inv">${r.id}</td>
+      <td class="ncl"><span class="cl">${c.name}</span><span class="cc">${c.cc}</span></td>
+      <td>${r.d}</td>
+      <td>${r.tr}</td>
+      <td>${c.owner}</td>
+      <td>${podPill(r)}</td>
+      <td>${oswPill(r.c)}</td>
+      <td>${ksPill(r)}</td>
+      <td>${last}</td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="9" class="empty">Brak dostaw w tym filtrze.</td></tr>`;
+}
+
+/* ---------- KARTA DOSTAWY ---------- */
+function buildHist(r){
+  if(r.showcase) return SHOWCASE_HIST;
+  const c = CLIENTS[r.c], h=[], own = r.tr==='Odbiór własny';
+  h.push({d:r.d, who:'auto', t:'Faktura zaimportowana z Epicora (WDT-OSW).'});
+  if(own){
+    h.push({d:r.d, who:'bok', t:'CMR podpisany przy odbiorze w Pyrzycach zeskanowany i wrzucony do Portu.'});
+    h.push({d:addDays(r.d,1), who:'auto', t:'CMR wysłany klientowi z prośbą o pieczątkę i podpis.'});
+    if(r.pod==='ok' && r.assigned) h.push({d:'07.01', who:'bok', t:'Podbity CMR (zdjęcie od klienta) przypisany ręcznie z kolejki „Do przypisania”.', k:'g'});
+    else if(r.pod==='ok') h.push({d:addDays(r.d,4), who:'klient', t:'Klient odesłał podbity CMR. Podpowiedź automatu: komplet.', k:'g'});
+    else h.push({d:'04.01', who:'auto', t:'Przypomnienie wysłane do klienta. Brak odpowiedzi.', k:'w'});
+  } else if(r.pod==='ok'){
+    if(r.assigned) h.push({d:'07.01', who:'bok', t:'Dokument przypisany ręcznie z kolejki „Do przypisania” (podpowiedź automatu potwierdzona).'});
+    else {
+      h.push({d:addDays(r.d,4), who:'bok', t:`POD z portalu ${r.tr} dodany do Portu.`});
+      h.push({d:addDays(r.d,4), who:'auto', t:`Dopasowano do faktury po kliencie, dacie i wadze ${r.w} kg.`});
+    }
+    h.push({d:r.assigned?'07.01':addDays(r.d,4), who:'auto', t:'Podpowiedź automatu: dokument kompletny.', k:'g'});
+  } else if(r.pod==='problem'){
+    h.push({d:addDays(r.d,4), who:'bok', t:`POD z portalu ${r.tr} dodany do Portu.`});
+    h.push({d:addDays(r.d,4), who:'auto', t:`Dopasowano do faktury po kliencie, dacie i wadze ${r.w} kg.`});
+    h.push({d:addDays(r.d,4), who:'auto', t:'Podpowiedź automatu: '+lc(r.note)+'. Oznaczono do poprawy.', k:'w'});
+  } else if(r.pod==='brak'){
+    h.push({d:addDays(r.d,4), who:'bok', t:`Brak POD na portalu ${r.tr}. Oznaczono jako brak.`, k:'w'});
+    h.push({d:'07.01', who:'auto', t:'Minęło 8 dni bez dokumentu. Przypomnienie dla opiekunki klienta.', k:'r'});
+  } else if(r.pod==='droga'){
+    h.push({d:'05.01', who:'bok', t:`Przesyłka w drodze według portalu ${r.tr}.`});
+  }
+  h.push({d:c.sent, who:'auto', t:`Oświadczenie za grudzień wygenerowane i wysłane do ${c.name}.`});
+  if(c.osw==='odebrane'){
+    if(c.rem) h.push({d:'04.01', who:'auto', t:'Przypomnienie 1 wysłane automatycznie.'});
+    h.push({d:c.back, who:'klient', t:'Klient odesłał podpisane oświadczenie.'});
+    if(r.c==='calor') h.push({d:c.back, who:'auto', t:'Podpowiedź automatu: podpis ✓, pieczątka niewyraźna. Do oceny księgowości.', k:'w'});
+    else h.push({d:c.back, who:'auto', t:'Podpowiedź automatu: podpis ✓, pieczątka ✓.', k:'g'});
+  } else {
+    h.push({d:'04.01', who:'auto', t:'Przypomnienie 1 wysłane automatycznie.'});
+    if(c.osw==='przyp2') h.push({d:'06.01', who:'auto', t:'Przypomnienie 2 wysłane. Brak odpowiedzi, opiekunka dostała powiadomienie.', k:'r'});
+  }
+  if(r.ks==='czeka') h.push({d:'—', who:'auto', t:'Komplet dokumentów. Przekazano do akceptacji księgowości.'});
+  if(r.ks==='ok') h.push({d:r.okDate||'06.01', who:'ks', t:'Księgowość zaakceptowała. Dostawa zamknięta.', k:'g'});
+  if(r.ks==='odrz') h.push({d:r.rejDate||'05.01', who:'ks', t:'Księgowość odrzuciła: '+lc(r.reason)+'. Opiekunka dostała powiadomienie.', k:'r'});
+  const key = e => { if(e.d==='—') return 99999; const [d,m]=e.d.split('.').map(Number); return (m===12?0:100)+ (m===12?d:d); };
+  return h.map((e,i)=>({e,i})).sort((x,y)=>key(x.e)-key(y.e)||x.i-y.i).map(x=>x.e);
+}
+function checks(items){
+  return '<div class="ph">Wstępna kontrola · podpowiedź automatu</div><ul class="checks">'+items.map(([t,v])=>`<li><span class="${v===true?'y':v===false?'n':'q'}">${v===true?'✓':v===false?'✕':'?'}</span>${t}</li>`).join('')+'</ul>';
+}
+function openDrawer(id){
+  const r = ROWS.find(x=>x.id===id); if(!r) return;
+  S.open=id;
+  const c = CLIENTS[r.c], own = r.tr==='Odbiór własny', fid = r.id.replace(/\//g,'-');
+  const short = c.name.split(' ')[0];
+
+  let box='';
+  if(r.stan==='akcja') box=`<div class="box act"><b>Wymaga działania · ${c.owner}</b>${r.ks==='odrz'?'Księgowość odrzuciła: '+lc(r.reason)+'. ':''}${r.next}</div>`;
+  else if(r.stan==='toku') box=`<div class="box toku"><b>W toku</b>${r.next}</div>`;
+  else if(r.stan==='czeka') box=`<div class="box czeka"><b>${S.role==='ks'?'Czeka na Twoją decyzję':'Komplet dokumentów'}</b>${S.role==='ks'?'Dokumenty wstępnie sprawdzone przez automat. Decyzja należy do księgowości.':'Czeka na decyzję księgowości. Nic nie trzeba robić.'}</div>`;
+  else box=`<div class="box ok"><b>Zamknięte</b>Dokumenty zaakceptowane przez księgowość. Gotowe do wglądu przy kontroli.</div>`;
+
+  // dokument 1: POD / CMR
+  let podStatus = podPill(r), podFile='', podChecks='';
+  if(r.pod==='ok'||r.pod==='problem'){
+    podFile = `<div class="fn"><span class="pdf">PDF</span>${short}_${fid}_${own?'CMR':'POD'}.pdf</div>`;
+    podChecks = checks([
+      ['Dokument czytelny', true],
+      ['Podpis odbiorcy', r.fail==='podpis'?false:true],
+      ['Nadawca: Backer OBR', r.fail==='nadawca'?false:true],
+      ['Klient i waga zgodne z fakturą', true],
+    ]);
+  } else if(r.pod==='cmr'){
+    podFile = `<div class="fn"><span class="pdf">PDF</span>${short}_${fid}_CMR_skan.pdf</div>`;
+    podChecks = checks([['Podpis kierowcy przy odbiorze', true],['Pieczątka i podpis klienta', null]]);
+  } else {
+    podChecks = `<div class="muted" style="font-size:12px;margin-top:8px">${r.note}</div>`;
+  }
+  if(!own) podChecks += `<div class="p2"><b>Etap 2:</b> POD pobierany automatycznie od przewoźnika, jeśli ${r.tr} udostępni dane. Na start BOK wrzuca plik z portalu.</div>`;
+  // dokument 2: oświadczenie
+  let oswFile='', oswChecks='';
+  if(c.osw==='odebrane'){
+    oswFile = `<div class="fn"><span class="pdf">PDF</span>${short}_oswiadczenie_2026-12_podpisane.pdf</div>`;
+    oswChecks = checks([['Podpis', true],['Pieczątka firmy', r.c==='calor'?null:true],['Wszystkie dostawy z grudnia', true]]);
+  } else {
+    oswFile = `<div class="fn"><span class="pdf">PDF</span>${short}_oswiadczenie_2026-12.pdf</div>`;
+    oswChecks = `<div class="muted" style="font-size:12px">Wysłane ${c.sent}. ${c.osw==='przyp2'?'2 przypomnienia bez odpowiedzi.':'Przypomnienie 1 wysłane 04.01.'}</div>`;
+  }
+
+  const hist = buildHist(r).map(e=>`<li class="${e.k||''}"><span class="d">${e.d}</span><div class="c">${who(e.who)}<div>${e.t}</div></div></li>`).join('');
+
+  let decide='';
+  if(S.role==='ks' && r.ks==='czeka'){
+    decide = `<div class="decide">
+      <h3 style="margin:0">Decyzja księgowości</h3>
+      <div class="row">
+        <button class="btn primary" data-acc="${r.id}">Akceptuj</button>
+        <select id="reason"><option value="">Wybierz powód odrzucenia…</option>${REASONS.map(x=>`<option>${x}</option>`).join('')}</select>
+        <button class="btn danger" data-rejconfirm="${r.id}">Odrzuć</button>
+      </div>
+      <div class="note">Powód od razu zobaczy BOK, a ${c.owner} dostanie maila. Ostatnie słowo zawsze należy do księgowości.</div>
+    </div>`;
+  }
+
+  $('#drawer').innerHTML = `
+    <div class="dh">
+      <div><h2>${c.name}</h2><div class="meta">${r.id} · wysyłka ${r.d} · ${r.tr} · ${c.city} · opiekunka ${c.owner}</div></div>
+      <button class="x" data-close aria-label="Zamknij">×</button>
+    </div>
+    <div class="db">
+      ${box}
+      <h3>Dokumenty</h3>
+      <div class="docs">
+        <div class="doc"><div class="dt">Dowód doręczenia (${own?'CMR':'POD z portalu '+r.tr})</div>${podStatus}${podFile}${podChecks}</div>
+        <div class="doc"><div class="dt">Oświadczenie klienta (za grudzień)</div>${oswPill(r.c)}${oswFile}${oswChecks}</div>
+      </div>
+      <h3>Historia</h3>
+      <ul class="tl">${hist}</ul>
+    </div>
+    ${decide}`;
+  $('#drawer').classList.add('on'); $('#overlay').classList.add('on');
+}
+function closeDrawer(){ S.open=null; $('#drawer').classList.remove('on'); $('#overlay').classList.remove('on'); }
+
+function accept(id){
+  const r = ROWS.find(x=>x.id===id);
+  r.ks='ok'; r.stan='ok'; r.okDate='07.01';
+  renderAll();
+  toast(`Zaakceptowano ${r.id}. Dostawa zamknięta.`);
+}
+function reject(id, reason){
+  const r = ROWS.find(x=>x.id===id);
+  r.ks='odrz'; r.stan='akcja'; r.reason=reason; r.rejDate='07.01';
+  r.next='Poproś klienta lub przewoźnika o poprawiony dokument.';
+  renderAll();
+  toast(`Odrzucono ${r.id}. ${CLIENTS[r.c].owner} dostała maila z powodem.`);
+}
+
+/* ---------- OŚWIADCZENIA ---------- */
+function renderOsw(){
+  $('#oswBody').innerHTML = Object.entries(CLIENTS).map(([k,c])=>{
+    const n = ROWS.filter(r=>r.c===k).length;
+    return `<tr data-cl="${k}" class="${S.oswClient===k?'sel':''}">
+      <td><span class="cl">${c.name}</span><span class="cc">${c.cc}</span><div class="muted" style="font-size:12px">${c.owner}</div></td>
+      <td>${n}</td><td>${c.sent}</td><td>${c.rem}</td><td>${oswPill(k)}</td></tr>`;
+  }).join('');
+  const c = CLIENTS[S.oswClient];
+  const list = ROWS.filter(r=>r.c===S.oswClient);
+  $('#sheet').innerHTML = `
+    <div class="co"><div><b>Backer OBR Sp. z o.o.</b><br>Pyrzyce, Polska</div><div style="text-align:right">Data wystawienia: <span class="auto">02.01.2027</span><br>Okres: <span class="auto">grudzień 2026</span></div></div>
+    <h4>OŚWIADCZENIE NABYWCY</h4>
+    <div class="st">Customer statement · confirmation of receipt of goods (intra-Community supply)</div>
+    <p>We, <span class="auto"><b>${c.name}</b>, ${c.en.join(', ')}</span>, hereby confirm that the goods listed below, supplied by Backer OBR Sp. z o.o., were received at our premises in <span class="auto">${c.en[1]}</span> in <span class="auto">December 2026</span>.</p>
+    <table>
+      <thead><tr><th>Invoice No.</th><th>Dispatch date</th><th>Your PO No.</th><th>Weight</th></tr></thead>
+      <tbody>${list.map(r=>`<tr><td class="auto">${r.id}</td><td class="auto">${r.d}.2026</td><td class="auto">${r.po}</td><td class="auto">${r.w} kg</td></tr>`).join('')}</tbody>
+    </table>
+    <div class="sign"><div>Date, name and signature</div><div>Company stamp</div></div>`;
+}
+
+const MAILS = [
+ {to:'Do: einkauf@heiztech.example', from:'Od: BOK Backer OBR (Wasza skrzynka)', time:'02.01, 08:00',
+  sj:'Confirmation of receipt · December 2026 · Backer OBR',
+  pv:'Please find attached the statement for December 2026…',
+  bd:`Dear Sir or Madam,
+
+please find attached the statement confirming receipt of goods delivered by Backer OBR in December 2026 (5 deliveries).
+
+We kindly ask you to sign it, add your company stamp and reply to this e-mail with the scanned document.
+
+Thank you for your cooperation.
+
+Best regards,
+Natalia
+Customer Service · Backer OBR`, att:'Heiztech_oswiadczenie_2026-12.pdf'},
+ {to:'Do: acquisti@termoval.example', from:'Od: BOK Backer OBR (Wasza skrzynka)', time:'06.01, 08:00',
+  sj:'Reminder: confirmation of receipt · December 2026',
+  pv:'This is a friendly reminder regarding our request from 2 January…',
+  bd:`Dear Sir or Madam,
+
+this is a friendly reminder regarding our request from 2 January. We are still missing the signed and stamped confirmation of receipt for December 2026 (2 deliveries).
+
+Could you please send it back by 9 January? The document is attached again for your convenience.
+
+Thank you in advance.
+
+Best regards,
+Patrycja
+Customer Service · Backer OBR`, att:'Termoval_oswiadczenie_2026-12.pdf'},
+ {to:'Do: Patrycja (BOK)', from:'Od: Port', time:'06.01, 08:05',
+  sj:'Termoval S.r.l. nie odpowiada · 2 przypomnienia bez odpowiedzi',
+  pv:'Klient nie odesłał oświadczenia za grudzień mimo 2 przypomnień…',
+  bd:`Cześć Patrycja,
+
+Termoval S.r.l. nie odesłał oświadczenia za grudzień mimo 2 automatycznych przypomnień (04.01 i 06.01).
+
+Proponowany krok: telefon do klienta albo mail z kopią do przełożonego po stronie klienta.
+
+Dotyczy dostaw: FV/12/0431, FV/12/0503.`, link:'Otwórz w Porcie'},
+ {to:'Do: Patrycja (BOK)', from:'Od: Port', time:'05.01, 11:42',
+  sj:'Księgowość odrzuciła dokument · Calor Ibérica S.L.',
+  pv:'Powód: oświadczenie bez pieczątki firmy…',
+  bd:`Cześć Patrycja,
+
+księgowość odrzuciła dokument dla dostawy FV/12/0468 (Calor Ibérica S.L.).
+
+Powód: oświadczenie bez pieczątki firmy.
+
+Co zrobić: poprosić klienta o ponowne podbicie oświadczenia. Gdy odeśle poprawiony plik, Port sam przypnie go do dostawy i przekaże księgowości.`, link:'Otwórz dostawę w Porcie'},
+ {to:'Do: Księgowość', from:'Od: Port', time:'07.01, 07:30',
+  sj:'Port · 5 dostaw czeka na Twoją decyzję',
+  pv:'Codzienne podsumowanie: 5 dostaw z kompletem dokumentów…',
+  bd:`Dzień dobry,
+
+codzienne podsumowanie potwierdzeń WDT za grudzień 2026:
+
+• 5 dostaw z kompletem dokumentów czeka na Twoją decyzję
+• 7 dostaw zaakceptowanych
+• 9 dostaw w toku po stronie BOK
+
+Dokumenty są wstępnie sprawdzone (podpis, pieczątka, czytelność, nadawca). Decyzja należy do księgowości.`, link:'Otwórz listę do akceptacji'},
+];
+function renderMails(){
+  $('#mlist').innerHTML = MAILS.map((m,i)=>`<div class="mi ${S.mail===i?'on':''}" data-mail="${i}"><div class="to">${m.to}</div><div class="sj">${m.sj}</div><div class="pv">${m.pv}</div></div>`).join('');
+  const m = MAILS[S.mail];
+  $('#mread').innerHTML = `<div class="sj">${m.sj}</div>
+    <div class="hdr">${m.from}<br>${m.to}<br>${m.time}</div>
+    <div class="bd">${m.bd}</div>
+    ${m.att?`<div class="att"><span class="pdf">PDF</span>${m.att}</div>`:''}
+    ${m.link?`<div style="margin-top:14px"><span class="btn primary" data-golink="${S.mail}">${m.link}</span></div>`:''}`;
+}
+
+/* ---------- ZDARZENIA ---------- */
+document.addEventListener('click', e=>{
+  const t = e.target;
+  const tab = t.closest('[data-tab]'); if(tab){ setTab(tab.dataset.tab); return; }
+  const go = t.closest('[data-go]'); if(go){ setTab(go.dataset.go); return; }
+  const role = t.closest('[data-role]'); if(role){ setRole(role.dataset.role); return; }
+  const f = t.closest('[data-f]'); if(f){ S.filter=f.dataset.f; renderRej(); return; }
+  const acc = t.closest('[data-acc]'); if(acc){ e.stopPropagation(); accept(acc.dataset.acc); return; }
+  const rej = t.closest('[data-rej]'); if(rej){ e.stopPropagation(); openDrawer(rej.dataset.rej); setTimeout(()=>{const s=$('#reason'); if(s) s.focus();},260); return; }
+  const rc = t.closest('[data-rejconfirm]'); if(rc){
+    const s=$('#reason'); if(!s.value){ s.style.borderColor='#b10e1c'; toast('Wybierz powód odrzucenia. BOK musi wiedzieć, co poprawić.'); return; }
+    reject(rc.dataset.rejconfirm, s.value); return; }
+  if(t.closest('[data-close]') || t.id==='overlay'){ closeDrawer(); return; }
+  const tr = t.closest('#tbody tr[data-id]'); if(tr){ openDrawer(tr.dataset.id); return; }
+  const cl = t.closest('[data-cl]'); if(cl){ S.oswClient=cl.dataset.cl; renderOsw(); return; }
+  const ml = t.closest('[data-mail]'); if(ml){ S.mail=+ml.dataset.mail; renderMails(); return; }
+  const gl = t.closest('[data-golink]'); if(gl){
+    const i=+gl.dataset.golink;
+    if(i===4){ setRole('ks'); }
+    else { setRole('bok'); setTab('rej'); openDrawer(i===2?'FV/12/0431':'FV/12/0468'); }
+    return; }
+});
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeDrawer(); });
+$('#owner').addEventListener('change', e=>{ S.owner=e.target.value; renderRej(); });
+
+/* ---------- DO PRZYPISANIA ---------- */
+const INBOX = [
+ {id:'m1', when:'05.01, 14:12', src:'Mail z nieznanego adresu: anna.berg@nordvarme-group.example', file:'scan_0045.pdf', img:false,
+  why:'Adres nie pasuje do żadnego klienta (prawdopodobnie nowa osoba po stronie klienta). Na dokumencie rozpoznano nazwę Nordvärme AB i okres „December 2026”.',
+  label:'Oświadczenie Nordvärme AB za grudzień (3 dostawy)', conf:'średnia', t:{type:'osw', c:'nordvarme'}},
+ {id:'m2', when:'06.01, 09:40', src:'Mail od: einkauf@alpentherm.example', file:'IMG_2231.jpg (zdjęcie w treści maila)', img:true,
+  why:'Zdjęcie telefonem zamiast PDF. Rozpoznano numer faktury FV/12/0449 i pieczątkę, ale zdjęcie jest lekko nieostre.',
+  label:'Podbity CMR do FV/12/0449 · Alpentherm GmbH', conf:'wysoka', t:{type:'pod', ids:['FV/12/0449']}},
+ {id:'m3', when:'06.01, 16:05', src:'Mail od: opiekun Backer OBR w Raben', file:'Oswiadczenie_spedytora_RB-4471-2209.pdf', img:false,
+  why:'Dokument od przewoźnika, a nie od klienta. Rozpoznano numer trackingu RB-4471-2209 (dostawa z podwykonawcą we Włoszech).',
+  label:'Dowód doręczenia do FV/12/0431 · Termoval S.r.l.', conf:'wysoka', t:{type:'pod', ids:['FV/12/0431']}},
+ {id:'m4', when:'07.01, 08:20', src:'Wrzucone przez: Gosia (BOK)', file:'TNT_POD_zbiorczy_12-2026.pdf (2 strony)', img:false,
+  why:'Jeden plik zawiera dokumenty do 2 przesyłek. Automat proponuje podział na strony.',
+  label:'Str. 1 → FV/12/0423, str. 2 → FV/12/0479 · Warmtek B.V.', conf:'średnia', t:{type:'pod', ids:['FV/12/0479']}},
+];
+function recompute(r){
+  const c = CLIENTS[r.c];
+  if(r.ks==='ok'||r.ks==='odrz') return;
+  if(r.pod==='ok' && c.osw==='odebrane'){ r.ks='czeka'; r.stan='czeka'; return; }
+  if(r.pod==='ok'){
+    r.ks='na';
+    if(c.osw==='przyp2'){ r.stan='akcja'; r.next='Klient nie odpowiada mimo 2 przypomnień. Zadzwoń'; }
+    else { r.stan='toku'; r.next='Czeka na oświadczenie klienta. Automat przypomni 08.01'; }
+  }
+}
+function assign(m, targetId){
+  const it = INBOX.find(x=>x.id===m); if(!it) return;
+  let msg;
+  if(!targetId && it.t.type==='osw'){
+    const c = CLIENTS[it.t.c]; c.osw='odebrane'; c.back='07.01';
+    ROWS.filter(r=>r.c===it.t.c).forEach(recompute);
+    msg = `Przypisano oświadczenie ${c.name}. Komplety poszły do księgowości.`;
+  } else {
+    const ids = targetId ? [targetId] : it.t.ids;
+    ids.forEach(id=>{ const r=ROWS.find(x=>x.id===id); r.pod='ok'; delete r.fail; r.assigned=true; recompute(r); });
+    msg = `Przypisano do ${ids.join(', ')}. Status w rejestrze zaktualizowany.`;
+  }
+  INBOX.splice(INBOX.indexOf(it),1);
+  renderAll(); toast(msg);
+}
+function renderInbox(){
+  $('#inboxBadge').textContent = INBOX.length;
+  $('#inboxBadge').style.display = INBOX.length ? '' : 'none';
+  if(!INBOX.length){ $('#inbox').innerHTML = '<div class="card done-all" style="grid-column:1/-1">✓ Wszystko przypisane. Kolejka jest pusta.</div>'; return; }
+  const opts = ROWS.map(r=>`<option value="${r.id}">${r.id} · ${CLIENTS[r.c].name}</option>`).join('');
+  $('#inbox').innerHTML = INBOX.map(m=>`
+    <div class="card ib">
+      <div class="top"><span>${m.src}</span><span>${m.when}</span></div>
+      <div class="file"><span class="thumb ${m.img?'img':''}"></span>${m.file}</div>
+      <div class="why"><b style="color:var(--text)">Dlaczego nie przypisano automatycznie:</b> ${m.why}</div>
+      <div class="sug"><div class="l">Podpowiedź automatu · pewność ${m.conf}</div>${m.label}</div>
+      <div class="acts">
+        <button class="btn primary sm" data-assign="${m.id}">Tak, przypisz</button>
+        <span class="muted" style="font-size:12px">albo</span>
+        <select id="sel-${m.id}"><option value="">Wybierz inną fakturę…</option>${opts}</select>
+        <button class="btn sm" data-assignother="${m.id}">Przypisz</button>
+      </div>
+    </div>`).join('');
+}
+
+/* ---------- ZESPÓŁ ---------- */
+function daysSince(dm){
+  const [d,m]=dm.split('.').map(Number);
+  return Math.round((new Date(2027,0,7) - new Date(m===12?2026:2027, m-1, d))/86400000);
+}
+function renderTeam(){
+  const owners=['Natalia','Joasia','Gosia','Patrycja'];
+  const tot={k:0,n:0,ok:0,czeka:0,toku:0,akcja:0};
+  const rows = owners.map(o=>{
+    const cl = Object.values(CLIENTS).filter(c=>c.owner===o).length;
+    const rs = ROWS.filter(r=>CLIENTS[r.c].owner===o);
+    const n={ok:0,czeka:0,toku:0,akcja:0}; rs.forEach(r=>n[r.stan]++);
+    const open = rs.filter(r=>r.stan==='akcja'||r.stan==='toku');
+    const oldest = open.length ? Math.max(...open.map(r=>daysSince(r.d))) : null;
+    tot.k+=cl; tot.n+=rs.length; ['ok','czeka','toku','akcja'].forEach(k=>tot[k]+=n[k]);
+    const w = k => (n[k]/rs.length*100)+'%';
+    return `<tr><td class="big">${o}</td><td>${cl}</td><td>${rs.length}</td><td>${n.ok}</td><td>${n.czeka}</td><td>${n.toku}</td>
+      <td>${n.akcja?`<span class="pill bad">${n.akcja}</span>`:'0'}</td>
+      <td>${oldest===null?'—':(oldest>20?`<span class="pill warn">${oldest} dni</span>`:oldest+' dni')}</td>
+      <td><div class="mini"><i style="width:${w('ok')};background:var(--ok)"></i><i style="width:${w('czeka')};background:#4fb3b8"></i><i style="width:${w('toku')};background:#8fb8e8"></i><i style="width:${w('akcja')};background:#e57373"></i></div></td></tr>`;
+  }).join('');
+  $('#teamBody').innerHTML = rows + `<tr class="tot"><td>Razem</td><td>${tot.k}</td><td>${tot.n}</td><td>${tot.ok}</td><td>${tot.czeka}</td><td>${tot.toku}</td><td>${tot.akcja}</td><td></td><td></td></tr>`;
+}
+
+/* ---------- ARCHIWUM ---------- */
+function renderArch(){
+  const q = ($('#q').value||'').toLowerCase().trim(), st = $('#as').value;
+  const list = ROWS.filter(r=>{
+    const c=CLIENTS[r.c];
+    const hay=(r.id+' '+c.name+' '+r.po+' '+c.cc).toLowerCase();
+    if(q && !hay.includes(q)) return false;
+    if(st==='ok' && r.ks!=='ok') return false;
+    if(st==='open' && r.ks==='ok') return false;
+    return true;
+  });
+  $('#archBody').innerHTML = list.length ? list.map(r=>{
+    const c=CLIENTS[r.c], own=r.tr==='Odbiór własny', fid=r.id.replace(/\//g,'-'), short=c.name.split(' ')[0];
+    const docs=[];
+    if(r.pod==='ok'||r.pod==='problem') docs.push(`<span class="dl"><span class="pdf">PDF</span>${own?'CMR':'POD'}</span>`);
+    if(c.osw==='odebrane') docs.push(`<span class="dl"><span class="pdf">PDF</span>Oświadczenie</span>`);
+    return `<tr data-id="${r.id}"><td class="inv">${r.id}</td><td class="ncl"><span class="cl">${c.name}</span><span class="cc">${c.cc}</span></td><td>${r.d}.2026</td><td>${r.po}</td><td>${docs.join('')||'<span class="muted">brak kompletu</span>'}</td><td>${ksPill(r)}</td></tr>`;
+  }).join('') : '<tr><td colspan="6" class="empty">Nic nie znaleziono.</td></tr>';
+}
+
+function renderAll(){ renderRej(); renderInbox(); renderTeam(); renderArch(); renderOsw(); if(S.open) openDrawer(S.open); }
+
+document.addEventListener('click', e=>{
+  const a = e.target.closest('[data-assign]'); if(a){ assign(a.dataset.assign); return; }
+  const ao = e.target.closest('[data-assignother]'); if(ao){
+    const sel = $('#sel-'+ao.dataset.assignother);
+    if(!sel.value){ toast('Wybierz fakturę z listy.'); return; }
+    assign(ao.dataset.assignother, sel.value); return; }
+  if(e.target.id==='zip'){ toast('W makiecie niedostępne. W gotowym produkcie: paczka ZIP z kompletem dokumentów do kontroli.'); return; }
+  const ar = e.target.closest('#archBody tr[data-id]'); if(ar){ openDrawer(ar.dataset.id); return; }
+});
+$('#q').addEventListener('input', renderArch);
+$('#as').addEventListener('change', renderArch);
+
+renderAll(); renderMails();
+</script>
+</body>
+</html>
